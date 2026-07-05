@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中英互译系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 中英互译系统</h1>
+        <p class="subtitle">基于统计机器翻译（SMT） · 自然语言处理课程作业</p>
+
+        <div class="direction-toggle">
+            <label>
+                <input type="radio" name="direction" value="zh-en"
+                       {{ 'checked' if has_zh_en else '' }}
+                       {{ '' if has_zh_en else 'disabled' }}>
+                中文 → 英文
+            </label>
+            <label>
+                <input type="radio" name="direction" value="en-zh"
+                       {{ 'checked' if has_en_zh and not has_zh_en else '' }}
+                       {{ '' if has_en_zh else 'disabled' }}>
+                英文 → 中文
+            </label>
+        </div>
+
+        <div class="io-area">
+            <textarea id="input" placeholder="输入要翻译的文本..." rows="4"></textarea>
+            <button id="translate-btn">翻译</button>
+            <textarea id="output" placeholder="译文将显示在这里..." rows="4" readonly></textarea>
+        </div>
+
+        {% if not has_zh_en and not has_en_zh %}
+        <div class="warn">
+            ⚠️ 未找到模型。请先训练：
+            <code>uv run python scripts/train.py --both</code>
+        </div>
+        {% endif %}
+
+        <div id="error" class="error" style="display:none;"></div>
+
+        <div class="footer">
+            <p>IBM Model 1 + 短语表 + n-gram 语言模型 + Beam Search 解码</p>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('translate-btn');
+        const input = document.getElementById('input');
+        const output = document.getElementById('output');
+        const errorBox = document.getElementById('error');
+
+        async function translate() {
+            const text = input.value.trim();
+            if (!text) return;
+            const dir = document.querySelector('input[name="direction"]:checked');
+            if (!dir) { showError('请选择翻译方向'); return; }
+            btn.disabled = true;
+            btn.textContent = '翻译中...';
+            errorBox.style.display = 'none';
+            try {
+                const resp = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: text, direction: dir.value}),
+                });
+                const data = await resp.json();
+                if (resp.ok) {
+                    output.value = data.result;
+                } else {
+                    showError(data.error || '未知错误');
+                }
+            } catch (e) {
+                showError('请求失败：' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '翻译';
+            }
+        }
+
+        function showError(msg) {
+            errorBox.textContent = '❌ ' + msg;
+            errorBox.style.display = 'block';
+        }
+
+        btn.addEventListener('click', translate);
+        input.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') translate();
+        });
+    </script>
+</body>
+</html>
