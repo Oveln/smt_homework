@@ -1,0 +1,7 @@
+# 直接依赖（推荐用 uv：uv sync 自动安装全部依赖）
+# 不用 uv 时：pip install -r requirements.txt
+jieba>=0.42.1
+numpy>=1.20
+flask>=2.0
+tqdm>=4.60
+pytest>=7.0
