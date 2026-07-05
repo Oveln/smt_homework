@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """生成内置小语料，用于离线测试与演示。
 
-数据来源：Tatoeba Project (CC-BY 2.0) 的中英句对，手工挑选若干常用句。
+数据来源：手工整理的日常常用中英句对（风格参考 Tatoeba Project，CC-BY 2.0）。
 本脚本把句对写入 data/corpus/sample.zh 与 sample.en，每行一句，行行对齐。
 """
 from pathlib import Path

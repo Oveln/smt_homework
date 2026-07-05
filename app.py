@@ -59,6 +59,8 @@ if __name__ == "__main__":
         print("  uv run python scripts/train.py --zh data/corpus/train.zh \\")
         print("         --en data/corpus/train.en --out data/models/zh-en --both")
     print(f"已加载模型：{list(MODELS.keys())}")
-    port = int(__import__("os").environ.get("PORT", 8080))
+    import os
+    port = int(os.environ.get("PORT", 8080))
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
     print(f"访问 http://localhost:{port}")
-    app.run(host="0.0.0.0", port=port, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=debug)
