@@ -33,10 +33,10 @@ cd 自然语言处理
 # 2. 安装依赖（uv 自动创建虚拟环境）
 uv sync
 
-# 3. 准备语料（内置 200 句，瞬间完成）
+# 3. 准备语料（内置约 3650 句，来自 Tatoeba，瞬间完成）
 uv run python scripts/download_corpus.py
 
-# 4. 训练模型（双向，约 10 秒）
+# 4. 训练模型（双向，约 2 秒）
 uv run python scripts/train.py --zh data/corpus/train.zh \
                                --en data/corpus/train.en \
                                --out data/models/zh-en --both
@@ -109,8 +109,8 @@ uv run pytest -v
 │   ├── evaluator.py         # BLEU 评测
 │   └── translator.py        # 高层 API（train/save/load/translate）
 ├── scripts/                 # 训练/评测脚本
-│   ├── download_corpus.py   # 语料准备（内置 200 句）
-│   ├── make_sample_corpus.py# 极小语料（50 句，离线测试）
+│   ├── download_corpus.py   # 语料准备（内置约 3650 句 Tatoeba 语料）
+│   ├── make_sample_corpus.py# 极小语料（50 句，快速测试）
 │   ├── train.py             # 训练管道
 │   └── evaluate.py          # BLEU 评测
 ├── tests/                   # 单元测试（每个模块）
@@ -137,9 +137,9 @@ uv run pytest -v
 
 ## 🔧 技术细节
 
-- **不依赖 GPU**：纯 CPU，200 句训练约 10 秒。
+- **不依赖 GPU**：纯 CPU，3650 句训练约 2 秒。
 - **不依赖外部 SMT 工具**：所有算法纯 Python 手写，代码透明可读。
-- **数据**：内置约 200 句中英常用句对（手工整理，风格参考 Tatoeba CC-BY 2.0）。
+- **数据**：内置约 3650 句中英句对（来自 Tatoeba，已过滤为纯简体）。
 - **可复现**：IBM/EM 是确定性算法；语料切分用固定随机种子 42。
 
 ## ❓ 常见问题
@@ -148,8 +148,9 @@ uv run pytest -v
 A: 先运行 `uv run python scripts/download_corpus.py` 或 `uv run python scripts/make_sample_corpus.py`。
 
 **Q: 翻译结果有时是空？**
-A: 这是预期的——本作业用极小语料（200 句）演示算法。当输入句子的源短语不在
-短语表中时，解码器无候选，输出空。详见 `docs/实验报告.md` 的分析。
+A: 这是 SMT 的正常现象——语料覆盖不到的短语组合会译空。约 3650 句的语料规模
+下，日常短句多数能译出，但长句/冷门搭配可能无候选。要提升效果可扩大语料规模。
+详见 `docs/实验报告.md` 的分析。
 要提升效果，可接入完整 Tatoeba 语料（数十万句）。
 
 **Q: Web 页面提示"模型未加载"？**
